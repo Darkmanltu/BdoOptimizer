@@ -17,8 +17,8 @@
   - EF Core naudojamas duomenų kontekstui ir užklausoms; LINQ naudojamas, pavyzdžiui, ieškant elemento pagal ID.
 - [x] Sukurti REST API kontrolerius, grąžinančius JSON.
   - Items ir recipes CRUD endpointai, ingredientų valdymas bei receptų paieška grąžina JSON.
-- [ ] Parašyti unit testus.
-  - Testų projektas ir unit testai dar nesukurti.
+- [x] Parašyti unit testus.
+  - xUnit testai apima modelio apribojimus, CRUD paslaugas ir API, receptų paiešką bei rinkos failo ir sinchronizavimo logiką.
 
 ## Papildomas (bonus) reikalavimas
 
