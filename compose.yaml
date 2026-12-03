@@ -9,9 +9,13 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=bdo_optimizer;Username=bdo_optimizer;Password=local_dev_password
+      Market__Source: File
+      Market__FilePath: /app/market.json
       Garmoth__BaseUrl: https://api.garmoth.com/
       Garmoth__Region: eu
       Garmoth__CloudflareClearance: ${GARMOTH_CF_CLEARANCE:-}
+    volumes:
+      - ./market.json:/app/market.json:ro
     depends_on:
       db:
         condition: service_healthy

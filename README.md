@@ -26,6 +26,26 @@ The migration creates `Items`, `Recipes`, and `RecipeIngredients`, including
 their foreign keys and positive-quantity constraints. Item IDs are supplied by
 the application, and market prices may be unknown.
 
+## Import market data
+
+Docker Compose mounts the repository's `market.json` read-only into the API
+container. The importer maps each entry in its top-level `items` object to an
+`Item`: `main_key` is the ID (with the object key as fallback), `name` falls
+back to `backup_name`, and the price comes from the `sub_key: 0` listing.
+Missing or non-positive base prices are stored as null. Other enhancement-level
+listings are not imported.
+
+Run the sync after starting the services:
+
+```sh
+curl -X POST http://localhost:8080/api/market/sync
+```
+
+The endpoint inserts new items and updates changed names/prices; repeated calls
+are safe, and items absent from the source are not deleted. The response reports
+`added`, `updated`, and `skipped` counts. Preview the source at
+`http://localhost:8080/api/market/preview`.
+
 ## CRUD API
 
 Item routes: `GET /api/items` (optional `name`, `page`, `pageSize`),
@@ -37,7 +57,12 @@ An item referenced as an output or ingredient cannot be deleted (409).
 
 Recipe routes: `GET /api/recipes` (optional `page`, `pageSize`),
 `GET /api/recipes/{id}`, `POST /api/recipes`, `PUT /api/recipes/{id}`, and
-`DELETE /api/recipes/{id}`. A recipe body looks like:
+`DELETE /api/recipes/{id}`. Search recipes across their output item and
+ingredients with `GET /api/recipes/search?name=beer&ingredientItemId=123`.
+Search accepts optional `name`, `ingredientItemId`, `page`, and `pageSize`
+filters and returns item prices, ingredient cost, output value, and estimated
+profit (null when the needed market prices are missing). A recipe body looks
+like:
 
 ```json
 {

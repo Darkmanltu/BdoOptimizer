@@ -28,6 +28,75 @@ public sealed class RecipeService(AppDbContext db) : IRecipeService
         return new(recipes, page, pageSize, count);
     }
 
+    public async Task<PagedResponse<RecipeSearchResult>> SearchAsync(
+        string? name, int? ingredientItemId, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var query = db.Recipes.AsNoTracking();
+        var nameFilter = name?.Trim();
+        if (!string.IsNullOrEmpty(nameFilter))
+            query = query.Where(recipe => recipe.Name.Contains(nameFilter));
+        if (ingredientItemId.HasValue)
+            query = query.Where(recipe => recipe.Ingredients.Any(
+                ingredient => ingredient.ItemId == ingredientItemId.Value));
+
+        var count = await query.CountAsync(cancellationToken);
+        var offset = ((long)page - 1) * pageSize;
+        var recipes = offset > int.MaxValue
+            ? []
+            : await query.OrderBy(recipe => recipe.Id)
+                .Skip((int)offset)
+                .Take(pageSize)
+                .Select(recipe => new RecipeSearchResult(
+                    recipe.Id,
+                    recipe.Name,
+                    recipe.OutputQuantity,
+                    recipe.CraftExp,
+                    recipe.FromStation,
+                    new RecipeSearchItemResponse(
+                        recipe.OutputItem.Id, recipe.OutputItem.Name, recipe.OutputItem.Price),
+                    recipe.Ingredients.OrderBy(ingredient => ingredient.ItemId)
+                        .Select(ingredient => new RecipeSearchIngredientResponse(
+                            ingredient.ItemId,
+                            ingredient.Item.Name,
+                            ingredient.Quantity,
+                            ingredient.Item.Price,
+                            null))
+                        .ToList(),
+                    null,
+                    null,
+                    null))
+                .ToListAsync(cancellationToken);
+
+        var results = recipes.Select(recipe =>
+        {
+            var ingredients = recipe.Ingredients.Select(ingredient => ingredient with
+            {
+                TotalPrice = ingredient.UnitPrice.HasValue
+                    ? (decimal?)ingredient.UnitPrice.Value * ingredient.Quantity
+                    : null
+            }).ToArray();
+            var ingredientCost = ingredients.All(ingredient => ingredient.TotalPrice.HasValue)
+                ? ingredients.Sum(ingredient => ingredient.TotalPrice.GetValueOrDefault())
+                : (decimal?)null;
+            var outputValue = recipe.OutputItem.Price is { } outputPrice
+                ? (decimal?)outputPrice * recipe.OutputQuantity
+                : null;
+            var estimatedProfit = ingredientCost.HasValue && outputValue.HasValue
+                ? outputValue.Value - ingredientCost.Value
+                : (decimal?)null;
+
+            return recipe with
+            {
+                Ingredients = ingredients,
+                IngredientCost = ingredientCost,
+                OutputValue = outputValue,
+                EstimatedProfit = estimatedProfit
+            };
+        }).ToList();
+
+        return new(results, page, pageSize, count);
+    }
+
     public Task<RecipeResponse?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
         db.Recipes.AsNoTracking().Where(recipe => recipe.Id == id).Select(RecipeProjection).FirstOrDefaultAsync(cancellationToken);
 

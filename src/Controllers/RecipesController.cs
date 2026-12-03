@@ -9,6 +9,16 @@ namespace BdoOptimizer.Controllers;
 [Route("api/recipes")]
 public sealed class RecipesController(IRecipeService recipeService) : ServiceController
 {
+    [HttpGet("search")]
+    [ProducesResponseType(typeof(PagedResponse<RecipeSearchResult>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResponse<RecipeSearchResult>>> Search(
+        [FromQuery] string? name = null,
+        [FromQuery, Range(1, int.MaxValue)] int? ingredientItemId = null,
+        [FromQuery, Range(1, int.MaxValue)] int page = 1,
+        [FromQuery, Range(1, 100)] int pageSize = 20,
+        CancellationToken cancellationToken = default) =>
+        Ok(await recipeService.SearchAsync(name, ingredientItemId, page, pageSize, cancellationToken));
+
     [HttpGet]
     public async Task<ActionResult<PagedResponse<RecipeResponse>>> GetPaged(
         [FromQuery, Range(1, int.MaxValue)] int page = 1, [FromQuery, Range(1, 100)] int pageSize = 20,

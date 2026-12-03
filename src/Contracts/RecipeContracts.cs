@@ -8,6 +8,17 @@ public sealed record RecipeResponse(
     int Id, string Name, ItemResponse OutputItem, int OutputQuantity, int CraftExp, bool FromStation,
     IReadOnlyList<RecipeIngredientResponse> Ingredients);
 
+public sealed record RecipeSearchItemResponse(int Id, string Name, long? Price);
+
+public sealed record RecipeSearchIngredientResponse(
+    int ItemId, string Name, int Quantity, long? UnitPrice, decimal? TotalPrice);
+
+public sealed record RecipeSearchResult(
+    int Id, string Name, int OutputQuantity, int CraftExp, bool FromStation,
+    RecipeSearchItemResponse OutputItem,
+    IReadOnlyList<RecipeSearchIngredientResponse> Ingredients,
+    decimal? IngredientCost, decimal? OutputValue, decimal? EstimatedProfit);
+
 public sealed record RecipeIngredientRequest(
     [Range(1, int.MaxValue)] int ItemId,
     [Range(1, int.MaxValue)] int Quantity);

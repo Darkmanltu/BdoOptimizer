@@ -57,7 +57,7 @@ public sealed class ItemService(AppDbContext db) : IItemService
         if (item.Price != request.Price)
         {
             item.Price = request.Price;
-            item.PriceUpdatedAt = DateTimeOffset.UtcNow;
+            item.PriceUpdatedAt = request.Price.HasValue ? DateTimeOffset.UtcNow : null;
         }
         try
         {

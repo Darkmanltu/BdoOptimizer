@@ -30,6 +30,7 @@ public sealed class CrudServiceTests
         Assert.Equal(originalTimestamp, (await service.GetByIdAsync(1, default))!.PriceUpdatedAt);
         Assert.Equal(ServiceStatus.Success, (await service.UpdateAsync(1, new("Ale", null, null), default)).Status);
         Assert.Null((await service.GetByIdAsync(1, default))!.Price);
+        Assert.Null((await service.GetByIdAsync(1, default))!.PriceUpdatedAt);
         Assert.Equal(ServiceStatus.NotFound, (await service.UpdateAsync(999, new("Missing", null, null), default)).Status);
         Assert.Equal(ServiceStatus.Success, (await service.DeleteAsync(3, default)).Status);
         Assert.Equal(ServiceStatus.NotFound, (await service.DeleteAsync(3, default)).Status);

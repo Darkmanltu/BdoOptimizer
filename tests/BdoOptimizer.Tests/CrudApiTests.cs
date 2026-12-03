@@ -39,16 +39,16 @@ public sealed class CrudApiTests
             await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
         using var client = server.CreateClient();
 
-        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/items", new { id = 1, name = "Output" })).StatusCode);
-        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/items", new { id = 2, name = "Ingredient" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/items", new { id = 1, name = "Output", price = 100 })).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/items", new { id = 2, name = "Ingredient", price = 20 })).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/items", new { id = 1, name = "Duplicate" })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/items", new { id = 3, name = "Bad", price = -1 })).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync("/api/items?page=0")).StatusCode);
 
         var recipe = new
         {
-            name = "Recipe", outputItemId = 1, outputQuantity = 1,
-            ingredients = new[] { new { itemId = 2, quantity = 1 } }
+            name = "Recipe", outputItemId = 1, outputQuantity = 2,
+            ingredients = new[] { new { itemId = 2, quantity = 3 } }
         };
         var response = await client.PostAsJsonAsync("/api/recipes", recipe);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -56,6 +56,16 @@ public sealed class CrudApiTests
         Assert.NotNull(saved);
         Assert.Single(saved.Ingredients);
         var recipeUrl = $"/api/recipes/{saved.Id}";
+
+        var searchResponse = await client.GetAsync("/api/recipes/search?name=ecip&ingredientItemId=2");
+        Assert.Equal(HttpStatusCode.OK, searchResponse.StatusCode);
+        var search = await searchResponse.Content.ReadFromJsonAsync<PagedResponse<RecipeSearchResult>>();
+        var searchResult = Assert.Single(search!.Items);
+        Assert.Equal("Output", searchResult.OutputItem.Name);
+        Assert.Equal(60m, searchResult.IngredientCost);
+        Assert.Equal(200m, searchResult.OutputValue);
+        Assert.Equal(140m, searchResult.EstimatedProfit);
+
         Assert.Equal(HttpStatusCode.Conflict, (await client.DeleteAsync("/api/items/1")).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await client.DeleteAsync("/api/items/2")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/recipes",

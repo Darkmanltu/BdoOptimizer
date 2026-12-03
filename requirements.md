@@ -11,13 +11,12 @@
   - Dalinai įgyvendinta: elementą galima gauti pagal ID per `GET /api/items/{id}`.
   - Reikia pridėti `GET` sąrašui, `POST`, `PUT` ir `DELETE` operacijas elementams.
   - Reikia pridėti CRUD operacijas receptams ir receptų ingredientams.
-- [ ] Pridėti paiešką, kuri vienu metu grąžina susijusius duomenis iš kelių lentelių.
-  - Reikia sukurti receptų / gaminimo paieškos endpointą, grąžinantį receptą, gaminamą elementą ir ingredientus su jų duomenimis.
+- [x] Pridėti paiešką, kuri vienu metu grąžina susijusius duomenis iš kelių lentelių.
+  - `GET /api/recipes/search` grąžina receptą, gaminamą elementą ir ingredientus su kainomis bei apskaičiuotu pelnu.
 - [x] Naudoti Entity Framework Core ir LINQ.
   - EF Core naudojamas duomenų kontekstui ir užklausoms; LINQ naudojamas, pavyzdžiui, ieškant elemento pagal ID.
-- [ ] Sukurti REST API kontrolerius, grąžinančius JSON.
-  - Dalinai įgyvendinta: yra elemento paėmimo pagal ID endpointas ir Garmoth rinkos duomenų patikros endpointas.
-  - Reikia užbaigti CRUD endpointus ir pridėti paieškos endpointą.
+- [x] Sukurti REST API kontrolerius, grąžinančius JSON.
+  - Items ir recipes CRUD endpointai, ingredientų valdymas bei receptų paieška grąžina JSON.
 - [ ] Parašyti unit testus.
   - Testų projektas ir unit testai dar nesukurti.
 
