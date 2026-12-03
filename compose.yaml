@@ -6,8 +6,12 @@ services:
     ports:
       - "8080:8080"
     environment:
+      ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=bdo_optimizer;Username=bdo_optimizer;Password=local_dev_password
+      Garmoth__BaseUrl: https://api.garmoth.com/
+      Garmoth__Region: eu
+      Garmoth__CloudflareClearance: ${GARMOTH_CF_CLEARANCE:-}
     depends_on:
       db:
         condition: service_healthy

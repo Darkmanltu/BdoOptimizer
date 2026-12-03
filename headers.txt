@@ -1,0 +1,12 @@
+HTTP/2 403 
+date: Wed, 02 Dec 2026 19:16:46 GMT
+content-type: text/html; charset=UTF-8
+cache-control: private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+expires: Thu, 01 Jan 1970 00:00:01 GMT
+referrer-policy: same-origin
+x-frame-options: SAMEORIGIN
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=ZhAi8H5KP1tc%2B8W9l0VF2Ok0WY94dYRj23bISREp5kWWS7D0x0hftFPJ%2BZ9dCnyxb%2FAERvql%2F%2BDJb2yjiJc3uv5GGaH3Znx%2BU6ehjvp7iC051SjVuFVoaMaCU0EiyTnHZw%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a63cab01a9d18842-ARN
+
