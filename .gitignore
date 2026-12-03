@@ -1,2 +1,6 @@
 priorities
 .env
+bin/
+obj/
+*.user
+.vs/

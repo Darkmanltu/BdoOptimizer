@@ -4,6 +4,8 @@ public sealed class Recipe
 {
     public int Id { get; set; }
 
+    public string Name { get; set; } = string.Empty;
+
     public int OutputItemId { get; set; }
 
     public Item OutputItem { get; set; } = null!;

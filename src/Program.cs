@@ -1,5 +1,4 @@
 using BdoOptimizer.Data;
-using BdoOptimizer.Models;
 using BdoOptimizer.Services;
 using BdoOptimizer.Source;
 using BdoOptimizer.Source.Garmoth;
@@ -14,7 +13,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IItemService, ItemService>();
+builder.Services.AddScoped<IRecipeService, RecipeService>();
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 builder.Services.Configure<GarmothOptions>(builder.Configuration.GetSection("Garmoth"));
 builder.Services.AddHttpClient<IMarketSource, GarmothMarketSource>((services, client) =>
 {
@@ -28,6 +29,7 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 app.MapGet("/", () => "Hello, World!");
 
 if (app.Environment.IsDevelopment())
@@ -39,7 +41,7 @@ if (app.Environment.IsDevelopment())
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    await db.Database.MigrateAsync();
 }
 
 app.MapControllers();
